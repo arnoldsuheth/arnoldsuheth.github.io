@@ -671,7 +671,6 @@ function calc(){const tot=num($('xTot').value),acs=num($('xAcs').value);
 
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,nav a');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),i=document.createElement('span');
  i.className='rip';i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),600)});
-{let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY;$('fab').classList.toggle('esconde',y>y0+4&&y>80);if(y<y0-4||y<80)$('fab').classList.remove('esconde');y0=y},{passive:true})}
 go();
 }
 </script>
