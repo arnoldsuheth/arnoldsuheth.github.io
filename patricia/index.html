@@ -23,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:linear-gradient(180deg,var(--pink) 0,#fff 320px);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
-.app{max-width:620px;margin:0 auto;padding:18px 16px 110px}
+.app{max-width:620px;margin:0 auto;padding:18px 16px 170px}
 .view{display:none}.view.on{display:block}
 .hi{color:var(--p);font-weight:700;margin:4px 0 2px}
 h1{font-size:clamp(28px,7vw,38px);line-height:1.05;text-wrap:balance}
@@ -76,7 +76,7 @@ nav a.on{color:var(--p);background:var(--soft)}
 .sheet{position:fixed;inset:0;background:rgba(29,16,51,.4);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.on{display:flex}
 .sheet .box{background:#fff;width:100%;max-width:620px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
-.toast{position:fixed;left:50%;bottom:160px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+.toast{position:fixed;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:10}
 .toast.on{opacity:1}
 /* aba de cálculo: preto, vermelho e branco, estilo painel digital */
 #v-calc{background:radial-gradient(120% 60% at 50% 0,#2a0503 0,#0a0a0a 55%);color:#fff;margin:-18px -16px 0;padding:22px 16px 40px;min-height:calc(100vh - 70px)}
@@ -136,6 +136,22 @@ button.pri::after{content:"";position:absolute;inset:0;border-radius:inherit;bac
 @keyframes nomeLuz{50%{background-position:100% 0}}
 #v-calc .saud .ola{color:#b5b5b5}#v-calc .saud .cargo{color:#ff3b30}
 #v-calc .saud .nome{background-image:linear-gradient(100deg,#fff,#ff3b30 40%,#fff 70%,#ff8a80);filter:drop-shadow(0 0 18px rgba(225,6,0,.35))}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-8px)}
+.toast.on{transform:translateX(-50%)}
+.fab{transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s,box-shadow .2s}
+.fab.esconde{transform:translateY(140px)!important;opacity:0;pointer-events:none}
+.sheet .box button:not(.pri):not(.ghost){background:linear-gradient(180deg,#faf6ff,#f1e9ff);border-color:#e4d8fb;justify-content:center}
+.sheet .box .list button{min-height:52px;font-size:16px}
+nav a{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px}
+.cnt{font-size:clamp(24px,7.4vw,34px);white-space:nowrap}
+.water{grid-template-columns:64px minmax(0,1fr)}.cup{width:64px;height:86px}
+.quick button{font-size:13px;line-height:1.25;padding:8px 6px}
+@media(max-width:380px){.app{padding-left:12px;padding-right:12px}.saud .nome{font-size:48px}.ex{grid-template-columns:auto minmax(0,1fr) 80px}}
+.lemac{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btnlink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;font-weight:600;font-size:15px;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(109,40,217,.3);transition:transform .15s}
+.btnlink:active{transform:scale(.95)}
+.sheet .btnlink{width:100%;min-height:52px}
+@media(max-width:380px){.ctop{grid-template-columns:96px minmax(0,1fr);gap:12px}.anel{width:96px;height:96px}.anel>div{width:74px;height:74px}.anel b{font-size:26px}.fase{font-size:18px}}
 #fab.fab{position:fixed}
 #v-calc .campo input:focus{box-shadow:none;border:0}
 #v-calc input::-webkit-outer-spin-button,#v-calc input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}#v-calc input[type=number]{-moz-appearance:textfield}
@@ -225,8 +241,7 @@ body.dark nav{background:#0a0a0a;border-color:#2a2a2a}body.dark nav a.on{color:#
 .tags button{min-height:38px;border-radius:999px;background:#fff;color:var(--ink);font-weight:500;font-size:14px}
 .tags button.on{background:var(--p);color:#fff;border-color:var(--p)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
-@media(max-width:600px){.ed{grid-template-columns:minmax(0,1fr) 52px 60px 64px 36px}.ed label{font-size:10px}}
-@media(max-width:380px){.ed{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 36px}.ed>div:first-child{grid-column:1/-1}}
+@media(max-width:700px){.ed{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px}.ed>div:first-child{grid-column:1/-1}}
 
 </style>
 </head>
@@ -295,7 +310,7 @@ body.dark nav{background:#0a0a0a;border-color:#2a2a2a}body.dark nav a.on{color:#
   <div class="campo"><label for="xAcs">ACESSÓRIOS</label><input id="xAcs" type="number" inputmode="numeric" min="0" placeholder="0"></div>
  </div>
  <div class="hud" id="xInv"><span class="cn c1"></span><span class="cn c2"></span><span class="cn c3"></span><span class="cn c4"></span>
-  <div class="tag2" style="margin-bottom:12px">CONTA INVERSA · PARA CHEGAR A 25%</div>
+  <div class="tag2" style="margin-bottom:12px">CONTA INVERSA · META 25%</div>
   <div class="inv2"><div><b class="fx" id="xFal">0</b><span id="xFalL">acessórios faltam</span></div><div><b id="xNeed">0</b><span>acessórios = 25% das peças</span></div></div>
  </div>
  <div class="how">
@@ -569,7 +584,7 @@ function vale(l,dia){if(l.data===dia)return true;if(l.data>dia)return false;cons
  return l.rep==='diario'||(l.rep==='semanal'&&a.getDay()===b.getDay())||(l.rep==='mensal'&&a.getDate()===b.getDate())}
 const lemHTML=l=>`<div class="item"><div class="row" style="justify-content:space-between"><h3>${esc(l.titulo)}</h3><span class="tag">${esc(l.hora||'')}</span></div>
  <div class="meta">${esc(br(l.data))}${l.rep!=='nao'?' · '+repTxt[l.rep]:''}</div>${l.obs?`<p>${esc(l.obs)}</p>`:''}
- <div class="row" style="margin-top:8px"><a href="${esc(gcal(l))}" target="_blank" rel="noopener"><button class="pri">Avisar no celular</button></a><button class="ghost" data-edl="${l.id}">Editar</button><button class="ghost" data-dell="${l.id}">Apagar</button></div></div>`;
+ <div class="lemac"><a href="${esc(gcal(l))}" target="_blank" rel="noopener" class="btnlink"><span class="ib">${ic('sino')}Avisar no celular</span></a><span><button class="ghost" data-edl="${l.id}">Editar</button><button class="ghost" data-dell="${l.id}">Apagar</button></span></div></div>`;
 
 /* notas */
 const notaHTML=n=>`<div class="item ${n.fix?'pin':''}"><div class="row" style="justify-content:space-between"><h3>${esc(n.titulo||'Sem título')}</h3><button class="ghost" data-fix="${n.id}" aria-label="${n.fix?'Desafixar':'Fixar'}" style="color:${n.fix?'var(--p)':'var(--mute)'}">${ic('pino',n.fix?'currentColor':'')}</button></div>
@@ -635,7 +650,7 @@ function formLem(l){abrir(`<h2 style="margin-top:0">${l?'Editar lembrete':'Novo 
   if(!v.titulo){toast('Escreva o lembrete');return}
   if(l)Object.assign(l,v);else{l={id:uid(),...v};S.lem.push(l)}save();fechar();render();
   abrir(`<h2 style="margin-top:0">Lembrete salvo</h2><p class="sub">Para chegar a notificação no horário, salve na agenda do celular:</p>
-  <div class="list" style="margin-top:12px"><a href="${esc(gcal(l))}" target="_blank" rel="noopener"><button class="pri" style="width:100%">Avisar no celular</button></a><button class="ghost" data-close>Agora não</button></div>`)}}
+  <div class="list" style="margin-top:12px"><a href="${esc(gcal(l))}" target="_blank" rel="noopener" class="btnlink"><span class="ib">${ic('sino')}Avisar no celular</span></a><button class="ghost" data-close>Agora não</button></div>`)}}
 
 /* cálculo de acessórios */
 const fmt=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -657,6 +672,7 @@ function calc(){const tot=num($('xTot').value),acs=num($('xAcs').value);
 
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,nav a');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),i=document.createElement('span');
  i.className='rip';i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),600)});
+{let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY;$('fab').classList.toggle('esconde',y>y0+4&&y>80);if(y<y0-4||y<80)$('fab').classList.remove('esconde');y0=y},{passive:true})}
 go();
 }
 </script>
