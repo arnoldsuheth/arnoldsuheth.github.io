@@ -12,7 +12,7 @@
    PICTURE: o cartão de boas-vindas com o copo d'água enchendo; a aba de cálculo vira um placar preto e vermelho
    COLOUR and TYPE: roxo #6d28d9, branco, rosa claro #ffe3ef; cálculo em preto/vermelho/branco; Space Grotesk + Inter
    LAYOUT: uma coluna estreita como app, abas fixas embaixo, botão + flutuante */
-:root{color-scheme:light;--p:#6d28d9;--p2:#8b5cf6;--pink:#ffe3ef;--pink2:#ffc2db;--bg:#fff;--ink:#1d1033;--mute:#6b6280;--line:#eee6f7;--soft:#f7f2ff;--red:#e10600}
+:root{color-scheme:light;--p:#6d28d9;--p2:#8b5cf6;--pink:#ffe3ef;--pink2:#ffc2db;--bg:#fff;--ink:#1d1033;--mute:#6b6280;--line:#eee6f7;--soft:#f7f2ff;--red:#e10600;--green:#22c55e}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:linear-gradient(180deg,var(--pink) 0,#fff 320px);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
@@ -27,7 +27,11 @@ h2{font-size:22px;margin:22px 0 10px}
 .hero .sub{color:#efe6ff}
 .water{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
 .cup{position:relative;width:72px;height:96px;border:3px solid #fff;border-top-width:0;border-radius:0 0 18px 18px;overflow:hidden}
-.cup i{position:absolute;left:0;right:0;bottom:0;background:var(--pink2);transition:height .5s}
+.cup i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#d8f3ff,#a9e2ff);transition:height .6s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.cup i::before{content:"";position:absolute;left:-10%;right:-10%;top:-4px;height:8px;background:#e9f9ff;border-radius:50%;animation:wave 2.4s ease-in-out infinite}
+.cup i b{position:absolute;bottom:-8px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.85);border:1px solid #7fcff5;animation:bub 3.2s linear infinite}
+@keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-100px);opacity:0}}
+@keyframes wave{50%{transform:translateX(6%) scaleY(1.3)}}
 .cnt{font:700 34px "Space Grotesk",sans-serif}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -75,18 +79,51 @@ nav a.on{color:var(--p);background:var(--soft)}
 #v-calc label{color:#fff}
 #v-calc button{background:#1d1d1d;color:#fff;border-color:#2a2a2a}
 #v-calc button.red{background:var(--red);border-color:var(--red)}
-.board{background:#151515;border:1px solid #2a2a2a;border-top:6px solid var(--red);border-radius:14px;padding:18px;margin-top:16px}
-.big{font-size:clamp(60px,18vw,96px);font-weight:700;line-height:1}
-.big.ok{color:#fff}.big.bad{color:#ff3b30}
-.track{position:relative;height:24px;background:#262626;border-radius:6px;margin:12px 0 4px}
-.fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--red);transition:width .4s}.fill.ok{background:#fff}
+.calcg{display:grid;gap:16px;margin-top:16px}
+.board{background:#151515;border:1px solid #2a2a2a;border-top:6px solid #444;border-radius:16px;padding:20px;transition:border-color .4s,box-shadow .4s}
+.board.ok{border-top-color:var(--green);box-shadow:0 0 40px rgba(34,197,94,.18)}
+.board.bad{border-top-color:var(--red);box-shadow:0 0 40px rgba(225,6,0,.2)}
+.big{font-size:clamp(76px,24vw,132px);font-weight:700;line-height:1;margin:4px 0;color:#fff;transition:color .4s;font-variant-numeric:tabular-nums}
+.big.ok{color:var(--green)}.big.bad{color:#ff3b30}
+.st{font-weight:700;font-size:18px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:#b5b5b5}
+.track{position:relative;height:24px;background:#262626;border-radius:6px;margin:14px 0 4px;overflow:visible}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--red);transition:width .5s cubic-bezier(.2,.8,.2,1),background .4s}.fill.ok{background:var(--green)}
+.inv{margin-top:18px;background:#101010;border:1px dashed #333;border-radius:14px;padding:14px;transition:border-color .4s}
+.inv.ok{border-color:var(--green)}.inv.bad{border-color:var(--red)}
+.inv.ok #xFal{color:var(--green)}.inv.bad #xFal{color:#ff3b30}
 .line{position:absolute;top:-5px;bottom:-5px;width:3px;background:#ff3b30}
 .k{background:#0f0f0f;border:1px solid #2a2a2a;border-radius:12px;padding:12px}
 .k b{display:block;font:700 26px "Space Grotesk",sans-serif}.k span{font-size:13px;color:#b5b5b5}
 .how{font-size:14px;color:#b5b5b5;margin-top:16px;border-left:3px solid var(--red);padding-left:12px}
+/* efeitos */
+.view.on{animation:enter .35s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.list>*,.card,.quick button{animation:enter .4s ease-out both}
+button,nav a,.fab{position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s,background .2s,filter .2s;-webkit-tap-highlight-color:transparent}
+button:active,nav a:active{transform:scale(.95)}
+.fab:active{transform:scale(.9) rotate(90deg)}
+@media(hover:hover){button:hover{filter:brightness(1.06);box-shadow:0 6px 16px rgba(109,40,217,.18);transform:translateY(-1px)}.fab:hover{transform:rotate(90deg)}#v-calc button:hover{box-shadow:0 6px 16px rgba(225,6,0,.25)}}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.25;transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.fab{animation:pop .5s .2s backwards}@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+input,textarea,select{transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--p2);box-shadow:0 0 0 4px rgba(139,92,246,.15)}
+#v-calc :focus-visible{outline-color:var(--red)}
+#v-calc input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(225,6,0,.2)}
+/* computador */
+@media(min-width:900px){
+ .app{max-width:980px;padding:28px 32px 120px}
+ nav .in{max-width:760px}
+ .fab{right:calc(50% - 470px)}
+ #v-inicio .quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .calcg{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+ #v-calc{margin:-28px -32px 0;padding:32px}
+ .list#notas,.list#lembretes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 body.dark{background:#0a0a0a}
 body.dark nav{background:#0a0a0a;border-color:#2a2a2a}body.dark nav a.on{color:#fff;background:#1d1d1d}
-@media(prefers-reduced-motion:reduce){.cup i,.fill,.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -98,7 +135,7 @@ body.dark nav{background:#0a0a0a;border-color:#2a2a2a}body.dark nav a.on{color:#
  <p class="sub" id="hoje"></p>
  <div class="card hero" style="margin-top:16px">
   <div class="water">
-   <div class="cup" aria-hidden="true"><i id="cupFill" style="height:0"></i></div>
+   <div class="cup" aria-hidden="true"><i id="cupFill" style="height:0"><b style="left:18%;animation-delay:0s"></b><b style="left:52%;width:6px;height:6px;animation-delay:.9s"></b><b style="left:72%;animation-delay:1.7s"></b><b style="left:34%;width:5px;height:5px;animation-delay:2.4s"></b></i></div>
    <div>
     <div class="sub" style="margin:0">Água hoje</div>
     <div class="cnt"><span id="agua">0</span> / <span id="aguaMeta">8</span> copos</div>
@@ -165,27 +202,34 @@ body.dark nav{background:#0a0a0a;border-color:#2a2a2a}body.dark nav a.on{color:#
 <section class="view" id="v-calc">
  <p class="hi">Olá, Supervisora Patricia!</p>
  <h1>Acessórios por vendedor</h1>
- <p class="sub">Um vendedor por vez: digite os números e veja se bateu a meta.</p>
- <label for="xNome">Vendedor</label><input id="xNome" placeholder="Nome do vendedor" autocomplete="off">
- <div class="grid2">
-  <div><label for="xTot">Peças vendidas</label><input id="xTot" type="number" inputmode="numeric" min="0" placeholder="0"></div>
-  <div><label for="xAcs">Acessórios</label><input id="xAcs" type="number" inputmode="numeric" min="0" placeholder="0"></div>
- </div>
- <label for="xMeta">Meta de acessório (%)</label><input id="xMeta" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="25">
- <div class="board" aria-live="polite">
-  <div class="sub" id="xWho">Vendedor</div>
-  <div class="big bad" id="xPct">0,0%</div>
-  <div style="font-weight:700;margin-top:6px" id="xSt">Digite os números acima</div>
-  <div class="track"><div class="fill" id="xFill" style="width:0"></div><div class="line" id="xLine"></div></div>
-  <div class="grid2" style="margin-top:14px">
-   <div class="k"><b id="xBat">0%</b><span>da meta batida</span></div>
-   <div class="k"><b id="xFal">0</b><span id="xFalL">acessórios faltam</span></div>
+ <p class="sub">Meta: 25% de acessório. Um vendedor por vez.</p>
+ <div class="calcg">
+  <div class="board" id="xBoard" aria-live="polite">
+   <div class="sub" id="xWho">Vendedor</div>
+   <div class="big" id="xPct">0,0%</div>
+   <div class="st" id="xSt">Digite os números abaixo</div>
+   <div class="track"><div class="fill" id="xFill" style="width:0"></div><div class="line" id="xLine"></div></div>
+   <div class="scale"><span>0%</span><span>meta 25%</span></div>
+  </div>
+  <div>
+   <label for="xNome">Vendedor</label><input id="xNome" placeholder="Nome do vendedor" autocomplete="off">
+   <div class="grid2">
+    <div><label for="xTot">Peças vendidas</label><input id="xTot" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+    <div><label for="xAcs">Acessórios</label><input id="xAcs" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+   </div>
+   <div class="row" style="margin-top:14px"><button class="red" id="xCopy">Copiar resultado</button><button id="xLimpar">Próximo vendedor</button></div>
+   <div class="inv" id="xInv">
+    <div class="sub">Conta inversa · para chegar a 25%</div>
+    <div class="grid2" style="margin-top:8px">
+     <div class="k"><b id="xFal">0</b><span id="xFalL">acessórios faltam</span></div>
+     <div class="k"><b id="xNeed">0</b><span>acessórios = 25% das peças</span></div>
+    </div>
+   </div>
   </div>
  </div>
- <div class="row" style="margin-top:14px"><button class="red" id="xCopy">Copiar resultado</button><button id="xLimpar">Próximo vendedor</button></div>
  <div class="how">
-  <p><b>%</b> = acessórios ÷ peças vendidas × 100</p>
-  <p><b>Faltam</b> = (peças × meta, arredondado para cima) − acessórios</p>
+  <p><b>%</b> = acessórios ÷ peças vendidas × 100. Verde = 25% ou mais. Vermelho = abaixo.</p>
+  <p><b>Faltam</b> = (peças × 25%, arredondado para cima) − acessórios</p>
   <p>"Peças vendidas" é tudo que o vendedor vendeu, incluindo os acessórios.</p>
  </div>
 </section>
@@ -341,19 +385,26 @@ function formLem(l){abrir(`<h2 style="margin-top:0">${l?'Editar lembrete':'Novo 
 const fmt=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const num=v=>Math.max(0,parseFloat(String(v).replace(',','.'))||0);
 let last='';
-function calc(){const tot=num($('xTot').value),acs=num($('xAcs').value),m=num($('xMeta').value),nome=$('xNome').value.trim()||'Vendedor';
- const pct=tot>0?acs/tot*100:0,bat=m>0?pct/m*100:0,falta=Math.ceil(tot*m/100-1e-9)-acs,ok=tot>0&&pct>=m;
- $('xWho').textContent=nome;$('xPct').textContent=fmt(pct)+'%';$('xPct').className='big '+(ok?'ok':'bad');
- $('xBat').textContent=fmt(bat)+'%';$('xFal').textContent=Math.abs(falta);
- $('xFalL').textContent=falta>0?'acessórios faltam':falta<0?'acessórios a mais':'na meta certinho';
- let st='Digite os números acima';if(tot>0)st=ok?'Bateu a meta!':`Faltam ${falta} acessório${falta===1?'':'s'} para a meta`;if(tot>0&&acs>tot)st='Acessórios maior que o total? Confira';
- $('xSt').textContent=st;const max=Math.max(m*1.6,pct,1);
- $('xFill').style.width=Math.min(100,pct/max*100)+'%';$('xFill').className='fill'+(ok?' ok':'');$('xLine').style.left=Math.min(100,m/max*100)+'%';
- last=`${nome}: ${acs} acessórios de ${tot} peças = ${fmt(pct)}% (meta ${fmt(m)}%) · ${falta>0?'faltam '+falta:falta<0?'passou '+(-falta):'na meta'}`}
-['xNome','xTot','xAcs','xMeta'].forEach(id=>$(id).addEventListener('input',calc));
+const META=25;let shown=0,anim=0;
+function countTo(v){cancelAnimationFrame(anim);const from=shown,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:450;
+ const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1;shown=from+(v-from)*(1-Math.pow(1-k,3));$('xPct').textContent=fmt(shown)+'%';if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function calc(){const tot=num($('xTot').value),acs=num($('xAcs').value),nome=$('xNome').value.trim()||'Vendedor';
+ const pct=tot>0?acs/tot*100:0,need=Math.ceil(tot*META/100-1e-9),falta=need-acs,ok=tot>0&&pct>=META,st0=tot===0;
+ $('xWho').textContent=nome;countTo(pct);
+ $('xPct').className='big '+(st0?'':ok?'ok':'bad');$('xBoard').className='board '+(st0?'':ok?'ok':'bad');
+ $('xFal').textContent=Math.abs(falta);$('xNeed').textContent=need;
+ $('xFalL').textContent=falta>0?'acessórios faltam':falta<0?'acessórios acima da meta':'na meta certinho';
+ $('xInv').className='inv '+(st0?'':falta>0?'bad':'ok');
+ let st='Digite os números abaixo';if(tot>0)st=ok?'Acima da meta!':`Abaixo da meta · faltam ${falta}`;if(tot>0&&acs>tot)st='Acessórios maior que o total? Confira';
+ $('xSt').textContent=st;const max=Math.max(META*1.6,pct,1);
+ $('xFill').style.width=Math.min(100,pct/max*100)+'%';$('xFill').className='fill '+(ok?'ok':'');$('xLine').style.left=Math.min(100,META/max*100)+'%';
+ last=`${nome}: ${acs} acessórios de ${tot} peças = ${fmt(pct)}% (meta 25%) · ${falta>0?'faltam '+falta:falta<0?'passou '+(-falta):'na meta'}`}
+['xNome','xTot','xAcs'].forEach(id=>$(id).addEventListener('input',calc));
 $('xLimpar').onclick=()=>{['xNome','xTot','xAcs'].forEach(id=>$(id).value='');calc();$('xNome').focus()};
 $('xCopy').onclick=()=>navigator.clipboard.writeText(last).then(()=>toast('Copiado'),()=>toast('Não deu para copiar'));
 
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,nav a');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),i=document.createElement('span');
+ i.className='rip';i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),600)});
 go();
 }
 </script>
