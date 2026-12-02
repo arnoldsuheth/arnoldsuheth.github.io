@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da Patricia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caderninho pessoal de uma supervisora, carinhoso e prático
+   IDEA: uma agenda de bolsa com abas — cada aba é uma parte do dia
+   PICTURE: o cartão de boas-vindas com o copo d'água enchendo; a aba de cálculo vira um placar preto e vermelho
+   COLOUR and TYPE: roxo #6d28d9, branco, rosa claro #ffe3ef; cálculo em preto/vermelho/branco; Space Grotesk + Inter
+   LAYOUT: uma coluna estreita como app, abas fixas embaixo, botão + flutuante */
+:root{color-scheme:light;--p:#6d28d9;--p2:#8b5cf6;--pink:#ffe3ef;--pink2:#ffc2db;--bg:#fff;--ink:#1d1033;--mute:#6b6280;--line:#eee6f7;--soft:#f7f2ff;--red:#e10600}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--pink) 0,#fff 320px);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+.app{max-width:620px;margin:0 auto;padding:18px 16px 110px}
+.view{display:none}.view.on{display:block}
+.hi{color:var(--p);font-weight:700;margin:4px 0 2px}
+h1{font-size:clamp(28px,7vw,38px);line-height:1.05;text-wrap:balance}
+h2{font-size:22px;margin:22px 0 10px}
+.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(109,40,217,.06);margin-bottom:12px}
+.hero{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:0}
+.hero .sub{color:#efe6ff}
+.water{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
+.cup{position:relative;width:72px;height:96px;border:3px solid #fff;border-top-width:0;border-radius:0 0 18px 18px;overflow:hidden}
+.cup i{position:absolute;left:0;right:0;bottom:0;background:var(--pink2);transition:height .5s}
+.cnt{font:700 34px "Space Grotesk",sans-serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--p);cursor:pointer}
+button.pri{background:var(--p);color:#fff;border-color:var(--p)}
+button.w{background:#fff;color:var(--p);border:0}
+button.ghost{background:transparent;border:0;color:var(--mute);min-height:36px;padding:0 8px}
+button.round{width:44px;padding:0;font-size:22px}
+input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;min-height:46px;width:100%}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 5px}
+:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
+.list{display:grid;gap:10px}
+.item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.item h3{font-size:17px}
+.item p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mute)}
+.pin{border-left:5px solid var(--p)}
+.tag{display:inline-block;background:var(--pink);color:var(--p);font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px}
+.empty{color:var(--mute);text-align:center;padding:18px;border:2px dashed var(--line);border-radius:14px}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quick button{min-height:72px;display:grid;place-items:center;font-size:14px;background:#fff}
+.quick b{font:700 22px "Space Grotesk",sans-serif;color:var(--p)}
+.ring{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.ring span{flex:1 1 0;height:10px;border-radius:5px;background:var(--line)}
+.ring span.on{background:var(--p)}.ring span.per{background:#f472b6}.ring span.fer{background:var(--pink2)}.ring span.today{outline:2px solid var(--ink)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:620px;width:100%}
+nav a{display:grid;place-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;padding:6px 0;border-radius:10px}
+nav a svg{width:22px;height:22px}
+nav a.on{color:var(--p);background:var(--soft)}
+.fab{position:fixed;right:max(16px,calc(50% - 294px));bottom:86px;width:60px;height:60px;border-radius:50%;background:var(--p);color:#fff;border:0;font-size:32px;box-shadow:0 8px 20px rgba(109,40,217,.35);z-index:6}
+.sheet{position:fixed;inset:0;background:rgba(29,16,51,.4);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.sheet .box{background:#fff;width:100%;max-width:620px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:160px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+/* aba de cálculo: preto, vermelho e branco */
+#v-calc{background:#0a0a0a;color:#fff;margin:-18px -16px 0;padding:22px 16px 30px;min-height:calc(100vh - 70px)}
+#v-calc .hi{color:#ff3b30}
+#v-calc .sub{color:#b5b5b5}
+#v-calc input{background:#151515;color:#fff;border-color:#2a2a2a}
+#v-calc label{color:#fff}
+#v-calc button{background:#1d1d1d;color:#fff;border-color:#2a2a2a}
+#v-calc button.red{background:var(--red);border-color:var(--red)}
+.board{background:#151515;border:1px solid #2a2a2a;border-top:6px solid var(--red);border-radius:14px;padding:18px;margin-top:16px}
+.big{font-size:clamp(60px,18vw,96px);font-weight:700;line-height:1}
+.big.ok{color:#fff}.big.bad{color:#ff3b30}
+.track{position:relative;height:24px;background:#262626;border-radius:6px;margin:12px 0 4px}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--red);transition:width .4s}.fill.ok{background:#fff}
+.line{position:absolute;top:-5px;bottom:-5px;width:3px;background:#ff3b30}
+.k{background:#0f0f0f;border:1px solid #2a2a2a;border-radius:12px;padding:12px}
+.k b{display:block;font:700 26px "Space Grotesk",sans-serif}.k span{font-size:13px;color:#b5b5b5}
+.how{font-size:14px;color:#b5b5b5;margin-top:16px;border-left:3px solid var(--red);padding-left:12px}
+body.dark{background:#0a0a0a}
+body.dark nav{background:#0a0a0a;border-color:#2a2a2a}body.dark nav a.on{color:#fff;background:#1d1d1d}
+@media(prefers-reduced-motion:reduce){.cup i,.fill,.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="view" id="v-inicio">
+ <p class="hi" id="saud">Olá, Supervisora Patricia!</p>
+ <h1>Seu dia em um lugar só</h1>
+ <p class="sub" id="hoje"></p>
+ <div class="card hero" style="margin-top:16px">
+  <div class="water">
+   <div class="cup" aria-hidden="true"><i id="cupFill" style="height:0"></i></div>
+   <div>
+    <div class="sub" style="margin:0">Água hoje</div>
+    <div class="cnt"><span id="agua">0</span> / <span id="aguaMeta">8</span> copos</div>
+    <div class="row" style="margin-top:8px"><button class="w round" id="aguaMenos" aria-label="Tirar um copo">−</button><button class="w" id="aguaMais">+ 1 copo</button></div>
+   </div>
+  </div>
+ </div>
+ <div class="quick">
+  <button data-go="rotina"><b id="qTreino">0</b>treinos na semana</button>
+  <button data-go="rotina"><b id="qBiblia">0</b>dias de leitura</button>
+  <button data-go="rotina"><b id="qCiclo">–</b>dia do ciclo</button>
+ </div>
+ <h2>Lembretes de hoje</h2>
+ <div class="list" id="lemHoje"></div>
+ <h2>Notas fixadas</h2>
+ <div class="list" id="notasFix"></div>
+</section>
+
+<section class="view" id="v-notas">
+ <h1>Bloco de notas</h1>
+ <p class="sub">Toque no + para anotar. Segure o 📌 para fixar no início.</p>
+ <input id="busca" type="search" placeholder="Procurar nas notas" style="margin-top:14px">
+ <div class="list" id="notas" style="margin-top:12px"></div>
+</section>
+
+<section class="view" id="v-rotina">
+ <h1>Rotina</h1>
+ <h2>Sessão de treino</h2>
+ <div class="card">
+  <div class="grid2">
+   <div><label for="tTipo">Treino</label><input id="tTipo" placeholder="Ex.: perna, caminhada"></div>
+   <div><label for="tMin">Minutos</label><input id="tMin" type="number" inputmode="numeric" min="0" placeholder="40"></div>
+  </div>
+  <button class="pri" id="tAdd" style="margin-top:12px;width:100%">Registrar treino de hoje</button>
+  <div class="list" id="treinos" style="margin-top:12px"></div>
+ </div>
+ <h2>Leitura bíblica</h2>
+ <div class="card">
+  <label for="bTxt">O que li hoje</label>
+  <input id="bTxt" placeholder="Ex.: Salmos 23">
+  <button class="pri" id="bAdd" style="margin-top:12px;width:100%">Marcar leitura de hoje</button>
+  <div class="list" id="leituras" style="margin-top:12px"></div>
+ </div>
+ <h2>Ciclo menstrual</h2>
+ <div class="card">
+  <div class="grid2">
+   <div><label for="cIni">Início da última menstruação</label><input id="cIni" type="date"></div>
+   <div><label for="cDur">Ciclo (dias)</label><input id="cDur" type="number" inputmode="numeric" min="20" max="45" value="28"></div>
+  </div>
+  <label for="cMen">Dias de menstruação</label><input id="cMen" type="number" inputmode="numeric" min="1" max="10" value="5">
+  <div id="cInfo" style="margin-top:14px"></div>
+  <div class="ring" id="cRing"></div>
+  <div class="legend"><span><i style="background:#f472b6"></i>menstruação</span><span><i style="background:var(--pink2)"></i>período fértil (estimado)</span><span><i style="background:#fff;outline:2px solid var(--ink)"></i>hoje</span></div>
+  <p class="meta" style="margin-top:10px">É só uma estimativa pela data e pelo tamanho do ciclo. Não serve como método para evitar gravidez.</p>
+ </div>
+</section>
+
+<section class="view" id="v-lembretes">
+ <h1>Lembretes</h1>
+ <p class="sub">Toque em <b>Avisar no celular</b> para salvar na agenda do celular e receber a notificação no horário.</p>
+ <div class="list" id="lembretes" style="margin-top:14px"></div>
+</section>
+
+<section class="view" id="v-calc">
+ <p class="hi">Olá, Supervisora Patricia!</p>
+ <h1>Acessórios por vendedor</h1>
+ <p class="sub">Um vendedor por vez: digite os números e veja se bateu a meta.</p>
+ <label for="xNome">Vendedor</label><input id="xNome" placeholder="Nome do vendedor" autocomplete="off">
+ <div class="grid2">
+  <div><label for="xTot">Peças vendidas</label><input id="xTot" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+  <div><label for="xAcs">Acessórios</label><input id="xAcs" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+ </div>
+ <label for="xMeta">Meta de acessório (%)</label><input id="xMeta" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="25">
+ <div class="board" aria-live="polite">
+  <div class="sub" id="xWho">Vendedor</div>
+  <div class="big bad" id="xPct">0,0%</div>
+  <div style="font-weight:700;margin-top:6px" id="xSt">Digite os números acima</div>
+  <div class="track"><div class="fill" id="xFill" style="width:0"></div><div class="line" id="xLine"></div></div>
+  <div class="grid2" style="margin-top:14px">
+   <div class="k"><b id="xBat">0%</b><span>da meta batida</span></div>
+   <div class="k"><b id="xFal">0</b><span id="xFalL">acessórios faltam</span></div>
+  </div>
+ </div>
+ <div class="row" style="margin-top:14px"><button class="red" id="xCopy">Copiar resultado</button><button id="xLimpar">Próximo vendedor</button></div>
+ <div class="how">
+  <p><b>%</b> = acessórios ÷ peças vendidas × 100</p>
+  <p><b>Faltam</b> = (peças × meta, arredondado para cima) − acessórios</p>
+  <p>"Peças vendidas" é tudo que o vendedor vendeu, incluindo os acessórios.</p>
+ </div>
+</section>
+</div>
+
+<button class="fab" id="fab" aria-label="Adicionar">+</button>
+
+<nav><div class="in">
+ <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+ <a href="#notas" data-v="notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg>Notas</a>
+ <a href="#rotina" data-v="rotina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>Rotina</a>
+ <a href="#lembretes" data-v="lembretes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Lembretes</a>
+ <a href="#calc" data-v="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Acessórios</a>
+</div></nav>
+
+<div class="sheet" id="sheet"><div class="box" id="sheetBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='painel-patricia-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const br=s=>s?parse(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let S={notas:[],lem:[],treinos:[],leituras:[],agua:{dia:'',n:0,meta:8},ciclo:{ini:'',dur:28,men:5}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2200)}
+
+/* navegação */
+const views=['inicio','notas','rotina','lembretes','calc'];
+function go(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+ views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ document.body.classList.toggle('dark',v==='calc');$('fab').style.display=v==='calc'?'none':'';
+ render();window.scrollTo(0,0)}
+addEventListener('hashchange',go);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
+
+/* água */
+function agua(){if(S.agua.dia!==today()){S.agua.dia=today();S.agua.n=0}}
+$('aguaMais').onclick=()=>{agua();S.agua.n++;save();render();if(S.agua.n===S.agua.meta)toast('Meta de água batida!')};
+$('aguaMenos').onclick=()=>{agua();S.agua.n=Math.max(0,S.agua.n-1);save();render()};
+
+/* calendário do celular */
+function gcal(l){
+ const[d,t]=[l.data.replace(/-/g,''),(l.hora||'09:00').replace(':','')+'00'];
+ const ini=parse(l.data);const[h,m]=(l.hora||'09:00').split(':').map(Number);ini.setHours(h,m+30);
+ const fim=ymd(ini).replace(/-/g,'')+'T'+pad(ini.getHours())+pad(ini.getMinutes())+'00';
+ const rec={diario:'RRULE:FREQ=DAILY',semanal:'RRULE:FREQ=WEEKLY',mensal:'RRULE:FREQ=MONTHLY'}[l.rep];
+ const p=new URLSearchParams({action:'TEMPLATE',text:l.titulo,dates:d+'T'+t+'/'+fim,details:(l.obs||'')+'\nPainel da Patricia',ctz:'America/Sao_Paulo'});
+ if(rec)p.set('recur',rec);
+ return 'https://calendar.google.com/calendar/render?'+p.toString();
+}
+const repTxt={nao:'',diario:'todo dia',semanal:'toda semana',mensal:'todo mês'};
+function vale(l,dia){if(l.data===dia)return true;if(l.data>dia)return false;const a=parse(l.data),b=parse(dia);
+ return l.rep==='diario'||(l.rep==='semanal'&&a.getDay()===b.getDay())||(l.rep==='mensal'&&a.getDate()===b.getDate())}
+const lemHTML=l=>`<div class="item"><div class="row" style="justify-content:space-between"><h3>${esc(l.titulo)}</h3><span class="tag">${esc(l.hora||'')}</span></div>
+ <div class="meta">${esc(br(l.data))}${l.rep!=='nao'?' · '+repTxt[l.rep]:''}</div>${l.obs?`<p>${esc(l.obs)}</p>`:''}
+ <div class="row" style="margin-top:8px"><a href="${esc(gcal(l))}" target="_blank" rel="noopener"><button class="pri">Avisar no celular</button></a><button class="ghost" data-edl="${l.id}">Editar</button><button class="ghost" data-dell="${l.id}">Apagar</button></div></div>`;
+
+/* notas */
+const notaHTML=n=>`<div class="item ${n.fix?'pin':''}"><div class="row" style="justify-content:space-between"><h3>${esc(n.titulo||'Sem título')}</h3><button class="ghost" data-fix="${n.id}" aria-label="Fixar">${n.fix?'📌':'📍'}</button></div>
+ <p>${esc(n.txt)}</p><div class="row" style="justify-content:space-between;margin-top:6px"><span class="meta">${esc(br(n.dia))}</span><span><button class="ghost" data-edn="${n.id}">Editar</button><button class="ghost" data-deln="${n.id}">Apagar</button></span></div></div>`;
+
+/* ciclo */
+function ciclo(){const c=S.ciclo;if(!c.ini)return null;const dur=Math.max(20,+c.dur||28),men=Math.max(1,+c.men||5);
+ const ini=parse(c.ini),hoje=parse(today());let diff=Math.floor((hoje-ini)/864e5);if(diff<0)return null;
+ const dia=diff%dur+1;const prox=new Date(ini);prox.setDate(ini.getDate()+(Math.floor(diff/dur)+1)*dur);
+ const ov=dur-14;return{dia,dur,men,prox,ov,falta:Math.round((prox-hoje)/864e5)}}
+
+/* semana */
+function semana(arr){const h=parse(today());const ini=new Date(h);ini.setDate(h.getDate()-((h.getDay()+6)%7));return arr.filter(x=>parse(x.dia)>=ini).length}
+function seguidos(arr){const dias=new Set(arr.map(x=>x.dia));let n=0;const d=parse(today());if(!dias.has(ymd(d)))d.setDate(d.getDate()-1);while(dias.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+function render(){
+ agua();
+ const h=new Date().getHours();$('saud').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', Supervisora Patricia!';
+ $('hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ $('agua').textContent=S.agua.n;$('aguaMeta').textContent=S.agua.meta;$('cupFill').style.height=Math.min(100,S.agua.n/S.agua.meta*100)+'%';
+ $('qTreino').textContent=semana(S.treinos);$('qBiblia').textContent=seguidos(S.leituras);
+ const c=ciclo();$('qCiclo').textContent=c?c.dia:'–';
+ const lh=S.lem.filter(l=>vale(l,today())).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
+ $('lemHoje').innerHTML=lh.length?lh.map(lemHTML).join(''):'<div class="empty">Nada para hoje. Toque no + para criar um lembrete.</div>';
+ const fx=S.notas.filter(n=>n.fix);$('notasFix').innerHTML=fx.length?fx.map(notaHTML).join(''):'<div class="empty">Fixe uma nota com o 📍 para ela aparecer aqui.</div>';
+ const q=($('busca').value||'').toLowerCase();
+ const ns=S.notas.filter(n=>(n.titulo+' '+n.txt).toLowerCase().includes(q)).sort((a,b)=>(b.fix-a.fix)||b.dia.localeCompare(a.dia));
+ $('notas').innerHTML=ns.length?ns.map(notaHTML).join(''):'<div class="empty">Nenhuma nota ainda. Toque no + para anotar.</div>';
+ const ls=[...S.lem].sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+ $('lembretes').innerHTML=ls.length?ls.map(lemHTML).join(''):'<div class="empty">Nenhum lembrete. Toque no + para criar.</div>';
+ $('treinos').innerHTML=S.treinos.slice(-5).reverse().map(t=>`<div class="item row" style="justify-content:space-between"><span><b>${esc(t.tipo||'Treino')}</b> <span class="meta">${esc(br(t.dia))}${t.min?' · '+esc(t.min)+' min':''}</span></span><button class="ghost" data-delt="${t.id}">Apagar</button></div>`).join('')||'<div class="empty">Nenhum treino registrado.</div>';
+ $('leituras').innerHTML=S.leituras.slice(-5).reverse().map(t=>`<div class="item row" style="justify-content:space-between"><span><b>${esc(t.txt||'Leitura')}</b> <span class="meta">${esc(br(t.dia))}</span></span><button class="ghost" data-delb="${t.id}">Apagar</button></div>`).join('')||'<div class="empty">Nenhuma leitura marcada.</div>';
+ $('cIni').value=S.ciclo.ini;$('cDur').value=S.ciclo.dur;$('cMen').value=S.ciclo.men;
+ if(c){$('cInfo').innerHTML=`<div class="cnt" style="color:var(--p)">Dia ${c.dia}</div><div class="meta">Próxima menstruação prevista: <b>${c.prox.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'})}</b> (em ${c.falta} dia${c.falta===1?'':'s'})</div>`;
+  $('cRing').innerHTML=Array.from({length:c.dur},(_,i)=>{const d=i+1;let k=d<=c.men?'per':(d>=c.ov-4&&d<=c.ov+1?'fer':'');return `<span class="${k} ${d===c.dia?'today':''}" title="dia ${d}"></span>`}).join('')}
+ else{$('cInfo').innerHTML='<div class="meta">Coloque a data de início da última menstruação.</div>';$('cRing').innerHTML=''}
+ calc();
+}
+$('busca').addEventListener('input',render);
+['cIni','cDur','cMen'].forEach(id=>$(id).addEventListener('change',()=>{S.ciclo={ini:$('cIni').value,dur:+$('cDur').value||28,men:+$('cMen').value||5};save();render()}));
+$('tAdd').onclick=()=>{S.treinos.push({id:uid(),dia:today(),tipo:$('tTipo').value.trim(),min:$('tMin').value});$('tTipo').value='';$('tMin').value='';save();render();toast('Treino registrado')};
+$('bAdd').onclick=()=>{S.leituras=S.leituras.filter(x=>!(x.dia===today()&&!x.txt));S.leituras.push({id:uid(),dia:today(),txt:$('bTxt').value.trim()});$('bTxt').value='';save();render();toast('Leitura marcada')};
+
+/* ações nas listas */
+let armed='';
+function confirmar(id,fn,btn){if(armed!==id){armed=id;btn.textContent='Toque de novo';setTimeout(()=>{if(armed===id){armed='';render()}},2500);return}armed='';fn()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.fix){const n=S.notas.find(x=>x.id===d.fix);n.fix=!n.fix;save();render()}
+ if(d.deln)confirmar(d.deln,()=>{S.notas=S.notas.filter(x=>x.id!==d.deln);save();render()},b);
+ if(d.dell)confirmar(d.dell,()=>{S.lem=S.lem.filter(x=>x.id!==d.dell);save();render()},b);
+ if(d.delt){S.treinos=S.treinos.filter(x=>x.id!==d.delt);save();render()}
+ if(d.delb){S.leituras=S.leituras.filter(x=>x.id!==d.delb);save();render()}
+ if(d.edn)formNota(S.notas.find(x=>x.id===d.edn));
+ if(d.edl)formLem(S.lem.find(x=>x.id===d.edl));
+});
+
+/* folha do + */
+const sheet=$('sheet'),box=$('sheetBox');
+const abrir=h=>{box.innerHTML=h;sheet.classList.add('on');const f=box.querySelector('input,textarea');f&&f.focus()};
+const fechar=()=>sheet.classList.remove('on');
+sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.dataset.close!==undefined)fechar()});
+$('fab').onclick=()=>abrir(`<h2 style="margin-top:0">Adicionar</h2><div class="list">
+ <button class="pri" data-a="nota">📝 Nota</button><button data-a="lem">🔔 Lembrete</button><button data-a="treino">💪 Treino de hoje</button><button data-a="biblia">📖 Leitura de hoje</button><button data-a="agua">💧 +1 copo de água</button><button class="ghost" data-close>Fechar</button></div>`);
+box.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
+ if(a==='nota')formNota();if(a==='lem')formLem();
+ if(a==='treino'){fechar();location.hash='rotina';setTimeout(()=>$('tTipo').focus(),50)}
+ if(a==='biblia'){fechar();location.hash='rotina';setTimeout(()=>$('bTxt').focus(),50)}
+ if(a==='agua'){fechar();$('aguaMais').click()}});
+function formNota(n){abrir(`<h2 style="margin-top:0">${n?'Editar nota':'Nova nota'}</h2>
+ <label for="fT">Título</label><input id="fT" value="${esc(n?.titulo)}" placeholder="Ex.: visita loja Centro">
+ <label for="fX">Anotação</label><textarea id="fX" placeholder="Escreva aqui">${esc(n?.txt)}</textarea>
+ <div class="row" style="margin-top:12px"><button class="pri" id="fOk">Salvar</button><button class="ghost" data-close>Cancelar</button></div>`);
+ $('fOk').onclick=()=>{const t=$('fT').value.trim(),x=$('fX').value.trim();if(!t&&!x){toast('Escreva alguma coisa');return}
+  if(n){n.titulo=t;n.txt=x}else S.notas.push({id:uid(),titulo:t,txt:x,dia:today(),fix:false});save();fechar();render();toast('Nota salva')}}
+function formLem(l){abrir(`<h2 style="margin-top:0">${l?'Editar lembrete':'Novo lembrete'}</h2>
+ <label for="lT">O que lembrar</label><input id="lT" value="${esc(l?.titulo)}" placeholder="Ex.: reunião com gerentes">
+ <div class="grid2"><div><label for="lD">Dia</label><input id="lD" type="date" value="${esc(l?.data||today())}"></div><div><label for="lH">Hora</label><input id="lH" type="time" value="${esc(l?.hora||'09:00')}"></div></div>
+ <label for="lR">Repetir</label><select id="lR">${Object.entries({nao:'Não repetir',diario:'Todo dia',semanal:'Toda semana',mensal:'Todo mês'}).map(([k,v])=>`<option value="${k}" ${l?.rep===k?'selected':''}>${v}</option>`).join('')}</select>
+ <label for="lO">Observação</label><input id="lO" value="${esc(l?.obs)}" placeholder="Opcional">
+ <div class="row" style="margin-top:12px"><button class="pri" id="lOk">Salvar</button><button class="ghost" data-close>Cancelar</button></div>`);
+ $('lOk').onclick=()=>{const v={titulo:$('lT').value.trim(),data:$('lD').value||today(),hora:$('lH').value,rep:$('lR').value,obs:$('lO').value.trim()};
+  if(!v.titulo){toast('Escreva o lembrete');return}
+  if(l)Object.assign(l,v);else{l={id:uid(),...v};S.lem.push(l)}save();fechar();render();
+  abrir(`<h2 style="margin-top:0">Lembrete salvo</h2><p class="sub">Para chegar a notificação no horário, salve na agenda do celular:</p>
+  <div class="list" style="margin-top:12px"><a href="${esc(gcal(l))}" target="_blank" rel="noopener"><button class="pri" style="width:100%">Avisar no celular</button></a><button class="ghost" data-close>Agora não</button></div>`)}}
+
+/* cálculo de acessórios */
+const fmt=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const num=v=>Math.max(0,parseFloat(String(v).replace(',','.'))||0);
+let last='';
+function calc(){const tot=num($('xTot').value),acs=num($('xAcs').value),m=num($('xMeta').value),nome=$('xNome').value.trim()||'Vendedor';
+ const pct=tot>0?acs/tot*100:0,bat=m>0?pct/m*100:0,falta=Math.ceil(tot*m/100-1e-9)-acs,ok=tot>0&&pct>=m;
+ $('xWho').textContent=nome;$('xPct').textContent=fmt(pct)+'%';$('xPct').className='big '+(ok?'ok':'bad');
+ $('xBat').textContent=fmt(bat)+'%';$('xFal').textContent=Math.abs(falta);
+ $('xFalL').textContent=falta>0?'acessórios faltam':falta<0?'acessórios a mais':'na meta certinho';
+ let st='Digite os números acima';if(tot>0)st=ok?'Bateu a meta!':`Faltam ${falta} acessório${falta===1?'':'s'} para a meta`;if(tot>0&&acs>tot)st='Acessórios maior que o total? Confira';
+ $('xSt').textContent=st;const max=Math.max(m*1.6,pct,1);
+ $('xFill').style.width=Math.min(100,pct/max*100)+'%';$('xFill').className='fill'+(ok?' ok':'');$('xLine').style.left=Math.min(100,m/max*100)+'%';
+ last=`${nome}: ${acs} acessórios de ${tot} peças = ${fmt(pct)}% (meta ${fmt(m)}%) · ${falta>0?'faltam '+falta:falta<0?'passou '+(-falta):'na meta'}`}
+['xNome','xTot','xAcs','xMeta'].forEach(id=>$(id).addEventListener('input',calc));
+$('xLimpar').onclick=()=>{['xNome','xTot','xAcs'].forEach(id=>$(id).value='');calc();$('xNome').focus()};
+$('xCopy').onclick=()=>navigator.clipboard.writeText(last).then(()=>toast('Copiado'),()=>toast('Não deu para copiar'));
+
+go();
+}
+</script>
+</body>
+</html>
